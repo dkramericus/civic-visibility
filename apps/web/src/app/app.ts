@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { finalize } from 'rxjs';
 
@@ -15,6 +15,7 @@ import { CivicApiService } from './civic-api.service';
 })
 export class App {
   private readonly civicApi = inject(CivicApiService);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   readonly form = new FormGroup({
     zipCode: new FormControl('', {
@@ -34,6 +35,7 @@ export class App {
   onZipCodeInput(value: string): void {
     const normalized = value.replace(/\D/g, '').slice(0, 5);
     this.zipCodeControl.setValue(normalized);
+    this.cdr.markForCheck();
   }
 
   submitZipCode(): void {
@@ -45,18 +47,26 @@ export class App {
     this.errorMessage = '';
     this.result = null;
     this.isLoading = true;
+    this.cdr.markForCheck();
 
     const zipCode = this.zipCodeControl.value;
 
     this.civicApi
       .analyzeZipcode(zipCode)
-      .pipe(finalize(() => (this.isLoading = false)))
+      .pipe(
+        finalize(() => {
+          this.isLoading = false;
+          this.cdr.markForCheck();
+        })
+      )
       .subscribe({
         error: (error: unknown) => {
           this.errorMessage = extractErrorMessage(error);
+          this.cdr.markForCheck();
         },
         next: (response) => {
           this.result = response;
+          this.cdr.markForCheck();
         },
       });
   }

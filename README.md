@@ -8,6 +8,10 @@ Nx monorepo with an Angular frontend (`web`) and Node/Express backend (`api`) fo
 - pending and recently passed federal legislation lookup
 - LLM-powered bill summaries (with fallback mode)
 
+## UI Preview
+
+![District Insight by ZIP Code](docs/images/district-insight-by-zip.png)
+
 ## Current Stack
 
 - Nx `22.7.4`

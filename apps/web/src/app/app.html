@@ -22,6 +22,11 @@
           {{ isLoading ? 'Checking...' : 'Analyze' }}
         </button>
       </div>
+      @if (isLoading) {
+        <div class="spinner-wrap" role="status" aria-live="polite">
+          <span class="spinner" aria-hidden="true"></span>
+        </div>
+      }
       <p
         class="error"
       >

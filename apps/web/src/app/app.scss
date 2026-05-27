@@ -46,6 +46,22 @@ label {
   gap: 0.6rem;
 }
 
+.spinner-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 0.7rem;
+}
+
+.spinner {
+  animation: spin 0.9s linear infinite;
+  border: 3px solid #c8d8ef;
+  border-radius: 50%;
+  border-top-color: #1350a0;
+  display: inline-block;
+  height: 1.75rem;
+  width: 1.75rem;
+}
+
 input {
   border: 1px solid #a7b6cc;
   border-radius: 10px;
@@ -129,6 +145,12 @@ button:disabled {
 a {
   color: #0f4f91;
   font-weight: 600;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @media (max-width: 720px) {
