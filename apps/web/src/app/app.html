@@ -1,0 +1,119 @@
+<main class="page">
+  <section class="panel">
+    <h1>District Insight by ZIP Code</h1>
+    <p>
+      Enter a 5-digit U.S. ZIP code to verify it, map it to a congressional
+      district, and view active and recently passed legislation.
+    </p>
+
+    <form [formGroup]="form" (ngSubmit)="submitZipCode()" novalidate>
+      <label for="zipCode">ZIP code</label>
+      <div class="field-row">
+        <input
+          id="zipCode"
+          inputmode="numeric"
+          maxlength="5"
+          autocomplete="postal-code"
+          formControlName="zipCode"
+          placeholder="e.g. 85001"
+          (input)="onZipCodeInput(zipCodeControl.value)"
+        />
+        <button type="submit" [disabled]="form.invalid || isLoading">
+          {{ isLoading ? 'Checking...' : 'Analyze' }}
+        </button>
+      </div>
+      <p
+        class="error"
+      >
+        @if (zipCodeControl.invalid && (zipCodeControl.touched || zipCodeControl.dirty)) {
+          ZIP code must be exactly 5 digits.
+        }
+      </p>
+    </form>
+
+    @if (errorMessage) {
+      <p class="error">{{ errorMessage }}</p>
+    }
+  </section>
+
+  @if (result; as data) {
+    <section class="panel result">
+      <header class="result-header">
+        <h2>Verified {{ data.zipCode }}</h2>
+        <span>{{ data.district }}</span>
+      </header>
+
+      <p class="cache-note">
+        Source state: {{ data.stateCode }} ·
+        {{ data.cache.hit ? 'cached district legislation' : 'live district legislation' }}
+      </p>
+
+      <h3>Current Officials</h3>
+      <ul class="official-list">
+        @for (official of data.officials; track officialTrackBy($index, official)) {
+          <li>
+            <strong>{{ official.name }}</strong>
+            <span>{{ official.chamber | titlecase }} · {{ official.party }}</span>
+            @if (official.website) {
+              <span>
+                <a [href]="official.website" target="_blank" rel="noreferrer">Website</a>
+              </span>
+            }
+          </li>
+        }
+      </ul>
+
+      <h3>Pending Legislation</h3>
+      @if (data.pendingBills.length === 0) {
+        <p class="muted">
+          No pending sponsored bills were found for current district officials.
+        </p>
+      }
+      @for (bill of data.pendingBills; track billTrackBy($index, bill)) {
+        <article class="bill-card">
+          <div class="bill-header">
+            <h4>{{ bill.number }}</h4>
+            <span>{{ bill.statusDate }}</span>
+          </div>
+          <p>{{ bill.title }}</p>
+          <p class="summary">{{ bill.summary.synopsis }}</p>
+          <p class="list-line"><strong>Pros:</strong> {{ bill.summary.pros.join('; ') }}</p>
+          <p class="list-line"><strong>Cons:</strong> {{ bill.summary.cons.join('; ') }}</p>
+          <p class="list-line">
+            <strong>Most benefited:</strong> {{ bill.summary.mostBenefited.join('; ') }}
+          </p>
+          <p class="list-line">
+            <strong>Least benefited:</strong> {{ bill.summary.leastBenefited.join('; ') }}
+          </p>
+          <a [href]="bill.url" target="_blank" rel="noreferrer">View bill details</a>
+        </article>
+      }
+
+      <h3>Recently Passed Legislation</h3>
+      @if (data.recentlyPassedBills.length === 0) {
+        <p class="muted">
+          No recently passed sponsored bills were found for current district officials.
+        </p>
+      }
+      @for (bill of data.recentlyPassedBills; track billTrackBy($index, bill)) {
+        <article class="bill-card">
+          <div class="bill-header">
+            <h4>{{ bill.number }}</h4>
+            <span>{{ bill.statusDate }}</span>
+          </div>
+          <p>{{ bill.title }}</p>
+          <p class="summary">{{ bill.summary.synopsis }}</p>
+          <p class="list-line"><strong>Pros:</strong> {{ bill.summary.pros.join('; ') }}</p>
+          <p class="list-line"><strong>Cons:</strong> {{ bill.summary.cons.join('; ') }}</p>
+          <p class="list-line">
+            <strong>Most benefited:</strong> {{ bill.summary.mostBenefited.join('; ') }}
+          </p>
+          <p class="list-line">
+            <strong>Least benefited:</strong> {{ bill.summary.leastBenefited.join('; ') }}
+          </p>
+          <a [href]="bill.url" target="_blank" rel="noreferrer">View bill details</a>
+        </article>
+      }
+    </section>
+  }
+</main>
